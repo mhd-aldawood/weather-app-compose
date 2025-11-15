@@ -46,6 +46,7 @@ import com.example.weatherapp.R
 import com.example.weatherapp.component.LoadingOverlay
 import com.example.weatherapp.component.Ring
 import com.example.weatherapp.screen.home.model.WeatherItem
+import com.example.weatherapp.screen.home.views.CardBody
 import com.example.weatherapp.ui.theme.PoppinsBold
 import com.example.weatherapp.ui.theme.PoppinsSemiBold
 import com.example.weatherapp.util.PermissionManager.checkPermissions
@@ -149,51 +150,4 @@ fun CardListSection(cardList: List<WeatherItem>, padding: PaddingValues) {
             }
         }
     }
-}
-
-
-@Composable
-fun CardBody(item: WeatherItem) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(20.dp)
-    ) {
-        Text(
-            text = item.dayText,
-            style = MaterialTheme.typography.PoppinsBold.copy(
-                color = Color.Black,
-                fontSize = 16.sp,
-                lineHeight = 24.sp
-            )
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Bottom
-        ) {
-            Image(
-                painter = painterResource(R.mipmap.ic_sun_light),
-                contentDescription = null
-            )
-            Column(modifier = Modifier.wrapContentSize()) {
-                Ring(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .offset(x = 40.dp, y = 5.dp),
-                    ringWidth = 2.dp
-                )
-                Text(
-                    text = item.temp,
-                    style = MaterialTheme.typography.PoppinsSemiBold.copy(
-                        color = Color.Black,
-                        fontSize = 36.sp,
-                        lineHeight = 44.sp
-                    )
-                )
-            }
-
-        }
-    }
-
 }
