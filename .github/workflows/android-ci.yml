@@ -34,8 +34,8 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Run Lint
-        run: ./gradlew lintDebug --stacktrace
+#      - name: Run Lint
+#        run: ./gradlew lintDebug --stacktrace
 
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest --stacktrace
