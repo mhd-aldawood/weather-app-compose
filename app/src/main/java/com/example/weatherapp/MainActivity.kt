@@ -24,23 +24,6 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
-
-    private val locationPermissionLauncher =
-        registerForActivityResult(
-            ActivityResultContracts.RequestMultiplePermissions()
-        ) { permissions ->
-
-            val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
-            val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
-            val internet = permissions[Manifest.permission.INTERNET] ?: false
-
-            if (fineGranted || coarseGranted|| internet) {
-                getLocation()
-            } else {
-                Toast.makeText(this, "Location permission denied", Toast.LENGTH_SHORT).show()
-            }
-        }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -49,39 +32,5 @@ class MainActivity : ComponentActivity() {
                 InitNavGraph(startDestination = NavDestination.HOME_SCREEN)
             }
         }
-
-//        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-//
-//        requestLocation()
-    }
-    private fun requestLocation() {
-        if (
-            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-            == PackageManager.PERMISSION_GRANTED
-        ) {
-            getLocation()
-        } else {
-            locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.INTERNET,
-                )
-            )
-        }
-    }
-
-    private fun getLocation() {
-        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-            .addOnSuccessListener { location ->
-                if (location != null) {
-                    val lat = location.latitude
-                    val lon = location.longitude
-
-                    Log.d("Location", "Latitude: $lat | Longitude: $lon")
-                } else {
-                    Log.d("Location", "Location is null, requesting again…")
-                }
-            }
     }
 }
