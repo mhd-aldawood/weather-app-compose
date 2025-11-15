@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [ "master_geolocation_manager" ]
+    branches: [ "master" ]
   pull_request:
-    branches: [ "master_geolocation_manager" ]
+    branches: [ "master" ]
 
 jobs:
   build:
