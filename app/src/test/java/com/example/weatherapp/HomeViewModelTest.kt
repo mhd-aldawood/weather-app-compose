@@ -10,6 +10,7 @@ import com.example.weatherapp.screen.home.HomeAction
 import com.example.weatherapp.screen.home.HomeViewModel
 import com.example.weatherapp.screen.home.model.BackgroundImage
 import com.example.weatherapp.screen.home.model.WeatherItem
+import com.example.weatherapp.util.LocationProvider
 import junit.framework.Assert.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -62,12 +63,16 @@ class HomeViewModelTest {
                 lon: String
             ): Flow<WeatherResponse> = flow { emit(response) }
         }
-
+        val fakeLocationProvider = object : LocationProvider {
+            override suspend fun getCurrentLocation(): Pair<Double, Double>? {
+                return 31.95 to 35.91
+            }
+        }
         // ------- Create ViewModel -------
-        val viewModel = HomeViewModel(apiService)
+        val viewModel = HomeViewModel(apiService,fakeLocationProvider)
 
         // Trigger ViewModel action
-        viewModel.trySendAction(HomeAction.GetWeatherInfo("31.95", "35.91"))
+        viewModel.trySendAction(HomeAction.GetWeatherInfo)
 
         // Wait for IO coroutine to finish (real time)
         delay(300)

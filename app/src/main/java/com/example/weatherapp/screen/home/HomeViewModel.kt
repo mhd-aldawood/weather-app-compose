@@ -9,6 +9,8 @@ import com.example.weatherapp.core.BaseViewModel
 import com.example.weatherapp.core.toDailyWeather
 import com.example.weatherapp.repo.ApiService
 import com.example.weatherapp.screen.home.model.WeatherItem
+import com.example.weatherapp.util.GetLocationManager
+import com.example.weatherapp.util.LocationProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
@@ -21,22 +23,32 @@ data class HomeState(val showLoader: Boolean=true,
                      val list: List<WeatherItem> = mutableListOf<WeatherItem>())
 data object HomeEvents
 sealed class HomeAction(){
-    data class GetWeatherInfo(val lat:String,val lon:String): HomeAction()
+    data object GetWeatherInfo: HomeAction()
 }
 @HiltViewModel
-class HomeViewModel @Inject constructor(private val apiService: ApiService): BaseViewModel<HomeState, HomeEvents, HomeAction>(
+class HomeViewModel @Inject constructor(private val apiService: ApiService,
+                                        private val locationProvider: LocationProvider
+): BaseViewModel<HomeState, HomeEvents, HomeAction>(
     initialState = HomeState()
 ) {
     override fun handleAction(action: HomeAction) {
         when (action) {
-            is HomeAction.GetWeatherInfo -> handleGetWeatherInfo(lat=action.lat,lon=action.lon)
+            is HomeAction.GetWeatherInfo -> handleGetWeatherInfo()
         }
     }
     private  val TAG = "HomeViewModel"
     @RequiresApi(Build.VERSION_CODES.O)
-    private fun handleGetWeatherInfo(lat: String, lon: String) {
+    private fun handleGetWeatherInfo() {
         viewModelScope.launch (Dispatchers.IO){
-            apiService.getFiveDaysWeatherInfo(lat=lat,lon=lon)
+            val location = locationProvider.getCurrentLocation() ?: return@launch
+
+            if (location == null) {
+                mutableState.update { it.copy(showLoader = false) }
+                return@launch
+            }
+
+            val (lat, lon) = location
+            apiService.getFiveDaysWeatherInfo(lat=lat.toString(),lon=lon.toString())
                 .flowOn(Dispatchers.IO)//defaultDispatcher
                 .catch { Log.e(TAG,it.message.toString())}
                 .collect {

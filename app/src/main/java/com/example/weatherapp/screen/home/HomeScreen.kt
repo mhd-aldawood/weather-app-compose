@@ -65,21 +65,15 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), padding: PaddingValue
     )
 
     val permissionsGranted = remember { mutableStateOf(false) }
-    var fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
 
     val permissionsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { result ->
             permissionsGranted.value = result.all { it.value }
             if (permissionsGranted.value) {
-                requestLocation(fusedLocationClient) { it1, it2 ->
-                    viewModel.trySendAction(
-                        HomeAction.GetWeatherInfo(
-                            it1.toString(),
-                            it2.toString()
-                        )
-                    )
-                }
+                viewModel.trySendAction(
+                    HomeAction.GetWeatherInfo
+                )
             }
         }
     )
@@ -90,9 +84,7 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), padding: PaddingValue
         if (!permissionsGranted.value) {
             permissionsLauncher.launch(permissions.toTypedArray())
         } else
-            requestLocation(fusedLocationClient) { it1, it2 ->
-                viewModel.trySendAction(HomeAction.GetWeatherInfo(it1.toString(), it2.toString()))
-            }
+            viewModel.trySendAction(HomeAction.GetWeatherInfo)
     }
 
     val uiState by viewModel.stateFlow.collectAsStateWithLifecycle()
@@ -109,21 +101,6 @@ fun HomeScreen(viewModel: HomeViewModel = hiltViewModel(), padding: PaddingValue
     }
 }
 
-private fun requestLocation(
-    fusedLocationClient: FusedLocationProviderClient,
-    onLocationReceived: (Double, Double) -> Unit
-) {
-    fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-        .addOnSuccessListener { location ->
-            if (location != null) {
-                onLocationReceived(location.latitude, location.longitude)
-                val lat = location.latitude
-                val lon = location.longitude
-            } else {
-                Log.d("Location", "Location is null, requesting again…")
-            }
-        }
-}
 
 @Composable
 fun CardListSection(cardList: List<WeatherItem>, padding: PaddingValues) {
