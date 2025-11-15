@@ -33,12 +33,12 @@ abstract class BaseViewModel<S, E, A>(
 
     val actionChannelSend: Channel<A> = internalActionChannel
 
-//    val featureFlagConfigStateFlow: StateFlow<FeatureFlagsConfiguration?>? = featureFlagRepository?.featureFlagConfigStateFlow
-
     /**
      * A helper that returns the current state of the view model.
+     * ✅ Made PUBLIC so tests & UI can read it.
      */
-    protected val state: S get() = mutableState.value
+    val state: S
+        get() = mutableState.value
 
     /**
      * A [StateFlow] representing state updates.
@@ -65,11 +65,6 @@ abstract class BaseViewModel<S, E, A>(
                     handleAction(action)
                 }
         }
-
-    }
-
-    override fun onCleared() {
-        super.onCleared()
     }
 
     /**
@@ -77,8 +72,18 @@ abstract class BaseViewModel<S, E, A>(
      *
      * Any changes to internal state that first require asynchronous work should post a follow-up
      * action that may be used to then update the state synchronously.
+     *
+     * ✅ Still protected – internal to ViewModel.
      */
-    protected abstract fun handleAction(action: A): Unit
+    protected abstract fun handleAction(action: A)
+
+    /**
+     * ✅ Convenience method for calling handleAction directly from UI/tests.
+     *    This avoids visibility issues with protected handleAction.
+     */
+    fun dispatchAction(action: A) {
+        handleAction(action)
+    }
 
     /**
      * Convenience method for sending an action to the [actionChannel].
@@ -110,8 +115,7 @@ abstract class BaseViewModel<S, E, A>(
         }
     }
 
-    /**
-     * Handle FeatureFlag items have been received.
-     */
-//    open fun handleFeatureChanged(flagsConfiguration: FeatureFlagsConfiguration?) {}
+    override fun onCleared() {
+        super.onCleared()
+    }
 }
