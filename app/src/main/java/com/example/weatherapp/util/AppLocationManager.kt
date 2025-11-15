@@ -9,8 +9,6 @@ import kotlin.coroutines.resumeWithException
 class AppLocationManager(private val context: Context) {
 
     private val fusedClient = LocationServices.getFusedLocationProviderClient(context)
-
-    @Throws(SecurityException::class)
     suspend fun getCurrentLocation(): Pair<Double, Double>? =
         suspendCancellableCoroutine { cont ->
 
